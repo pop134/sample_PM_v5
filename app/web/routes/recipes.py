@@ -292,3 +292,21 @@ def attach_recipe_photo(
     except AppError:
         pass
     return RedirectResponse(f"/recipes/{recipe_id}/photos", status_code=303)
+
+
+@router.post("/recipes/{recipe_id}/photos/detach")
+def detach_recipe_photo(
+    recipe_id: int,
+    media_id: int = Form(...),
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+):
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    from app.services import recipe_photos as recipe_photos_service
+
+    try:
+        recipe_photos_service.detach_photo(db, user, recipe_id, media_id)
+    except AppError:
+        pass
+    return RedirectResponse(f"/recipes/{recipe_id}/photos", status_code=303)
