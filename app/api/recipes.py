@@ -9,7 +9,13 @@ from app.api.deps import current_user, optional_current_user, page_params
 from app.core.database import get_db
 from app.core.pagination import PageParams
 from app.models.user import User
-from app.schemas.recipe import RecipeCreate, RecipePage, RecipeRead, RecipeSummary
+from app.schemas.recipe import (
+    RecipeCreate,
+    RecipePage,
+    RecipeRead,
+    RecipeSummary,
+    RecipeUpdate,
+)
 from app.services import recipes as recipes_service
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
@@ -59,3 +65,23 @@ def get_recipe(
 ) -> RecipeRead:
     recipe = recipes_service.get_visible_recipe(db, recipe_id, user)
     return RecipeRead.from_model(recipe)
+
+
+@router.put("/{recipe_id}", response_model=RecipeRead)
+def update_recipe(
+    recipe_id: int,
+    data: RecipeUpdate,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> RecipeRead:
+    recipe = recipes_service.update_recipe(db, recipe_id, user, data)
+    return RecipeRead.from_model(recipe)
+
+
+@router.delete("/{recipe_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_recipe(
+    recipe_id: int,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    recipes_service.delete_recipe(db, recipe_id, user)

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import NotFoundError
+from app.core.errors import NotFoundError, PermissionError
 from app.core.pagination import Page, PageParams
 from app.models.recipe import Ingredient, Recipe, RecipeStep
 from app.models.user import User
 from app.repositories.recipe import RecipeRepository, TagRepository
-from app.schemas.recipe import RecipeCreate
+from app.schemas.recipe import RecipeCreate, RecipeUpdate
 
 
 def _apply_children(db: Session, recipe: Recipe, data: RecipeCreate) -> None:
@@ -72,3 +72,38 @@ def list_published(db: Session, params: PageParams) -> Page[Recipe]:
 
 def list_owned(db: Session, owner: User, params: PageParams) -> Page[Recipe]:
     return RecipeRepository(db).list_for_owner(owner.id, params)
+
+
+def _get_owned_recipe(db: Session, recipe_id: int, owner: User) -> Recipe:
+    """Return a recipe that ``owner`` is allowed to modify."""
+
+    recipe = RecipeRepository(db).get(recipe_id)
+    if recipe is None:
+        raise NotFoundError("No such recipe.")
+    if recipe.owner_id != owner.id:
+        raise PermissionError("You can only change your own recipes.")
+    return recipe
+
+
+def update_recipe(
+    db: Session, recipe_id: int, owner: User, data: RecipeUpdate
+) -> Recipe:
+    """Replace a recipe's fields and children (owner only)."""
+
+    recipe = _get_owned_recipe(db, recipe_id, owner)
+    recipe.title = data.title
+    recipe.description = data.description
+    recipe.servings = data.servings
+    recipe.is_published = data.is_published
+    _apply_children(db, recipe, data)
+    db.commit()
+    db.refresh(recipe)
+    return recipe
+
+
+def delete_recipe(db: Session, recipe_id: int, owner: User) -> None:
+    """Delete a recipe and its children (owner only)."""
+
+    recipe = _get_owned_recipe(db, recipe_id, owner)
+    RecipeRepository(db).delete(recipe)
+    db.commit()
