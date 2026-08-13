@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user
 from app.core.database import get_db
 from app.models.user import User
-from app.schemas.user import ProfileRead, PublicProfile
+from app.schemas.user import ProfileRead, ProfileUpdate, PublicProfile
 from app.services import profiles as profiles_service
 
 router = APIRouter(tags=["profiles"])
@@ -20,6 +20,16 @@ def read_own_profile(
     db: Session = Depends(get_db),
 ) -> ProfileRead:
     profile = profiles_service.get_own_profile(db, user)
+    return ProfileRead.model_validate(profile)
+
+
+@router.patch("/me/profile", response_model=ProfileRead)
+def update_own_profile(
+    data: ProfileUpdate,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> ProfileRead:
+    profile = profiles_service.update_own_profile(db, user, data)
     return ProfileRead.model_validate(profile)
 
 
