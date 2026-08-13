@@ -30,3 +30,39 @@ def start_cook(
     db: Session = Depends(get_db),
 ) -> CookModeState:
     return cookmode_service.start(db, user, recipe_id)
+
+
+@router.get("", response_model=CookModeState)
+def cook_state(
+    recipe_id: int,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> CookModeState:
+    return cookmode_service.get_state(db, user, recipe_id)
+
+
+@router.post("/advance", response_model=CookModeState)
+def advance_cook(
+    recipe_id: int,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> CookModeState:
+    return cookmode_service.advance(db, user, recipe_id)
+
+
+@router.post("/back", response_model=CookModeState)
+def back_cook(
+    recipe_id: int,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> CookModeState:
+    return cookmode_service.go_back(db, user, recipe_id)
+
+
+@router.post("/finish", response_model=CookModeState)
+def finish_cook(
+    recipe_id: int,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> CookModeState:
+    return cookmode_service.finish(db, user, recipe_id)

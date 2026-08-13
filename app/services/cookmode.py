@@ -5,6 +5,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.errors import NotFoundError
 from app.models.cookmode import CookModeProgress
 from app.models.recipe import Recipe
 from app.models.user import User
@@ -66,6 +67,64 @@ def start(db: Session, user: User, recipe_id: int) -> CookModeState:
         db.add(progress)
     progress.current_step = 0
     progress.is_finished = not recipe.steps  # empty recipe is finished at once
+    db.commit()
+    db.refresh(progress)
+    return _state(recipe, progress)
+
+
+def _require_progress(
+    db: Session, user: User, recipe_id: int
+) -> tuple[Recipe, CookModeProgress]:
+    recipe = get_visible_recipe(db, recipe_id, user)
+    progress = _get_progress(db, user, recipe_id)
+    if progress is None:
+        raise NotFoundError("Start cooking this recipe first.")
+    return recipe, progress
+
+
+def get_state(db: Session, user: User, recipe_id: int) -> CookModeState:
+    recipe, progress = _require_progress(db, user, recipe_id)
+    return _state(recipe, progress)
+
+
+def advance(db: Session, user: User, recipe_id: int) -> CookModeState:
+    """Move to the next step, finishing when past the last one."""
+
+    recipe, progress = _require_progress(db, user, recipe_id)
+    total = len(recipe.steps)
+    if not progress.is_finished:
+        if progress.current_step + 1 >= total:
+            progress.current_step = total
+            progress.is_finished = True
+        else:
+            progress.current_step += 1
+        db.commit()
+        db.refresh(progress)
+    return _state(recipe, progress)
+
+
+def go_back(db: Session, user: User, recipe_id: int) -> CookModeState:
+    """Step backwards, clearing the finished flag."""
+
+    recipe, progress = _require_progress(db, user, recipe_id)
+    total = len(recipe.steps)
+    if progress.is_finished:
+        # Return to the last real step.
+        progress.current_step = max(0, total - 1)
+    else:
+        progress.current_step = max(0, progress.current_step - 1)
+    progress.is_finished = False
+    db.commit()
+    db.refresh(progress)
+    return _state(recipe, progress)
+
+
+def finish(db: Session, user: User, recipe_id: int) -> CookModeState:
+    """Mark the guided cook as finished."""
+
+    recipe, progress = _require_progress(db, user, recipe_id)
+    progress.is_finished = True
+    progress.current_step = len(recipe.steps)
     db.commit()
     db.refresh(progress)
     return _state(recipe, progress)
