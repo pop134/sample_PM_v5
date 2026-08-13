@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # Deliberately simple, dependency-free checks. A pragmatic email shape and a
 # conservative username charset keep validation predictable without pulling in
@@ -58,6 +58,21 @@ class ProfileRead(BaseModel):
     bio: str | None = None
     avatar_ref: str | None = None
     preferences: dict = {}
+
+
+class ProfileUpdate(BaseModel):
+    """Partial update for the current user's profile.
+
+    Unknown fields are rejected. Only the fields provided are changed, so an
+    absent field is left untouched while an explicit ``null`` clears it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: str | None = Field(default=None, max_length=100)
+    bio: str | None = None
+    avatar_ref: str | None = Field(default=None, max_length=255)
+    preferences: dict | None = None
 
 
 class UserRead(BaseModel):
