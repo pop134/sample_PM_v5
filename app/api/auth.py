@@ -5,7 +5,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
+from app.api.deps import current_user
 from app.core.database import get_db
+from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse
 from app.schemas.user import UserCreate, UserRead
 from app.services import auth as auth_service
@@ -28,3 +30,8 @@ def login(data: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
     user = auth_service.authenticate(db, data.identifier, data.password)
     raw_token, session = auth_service.issue_session(db, user)
     return TokenResponse(access_token=raw_token, expires_at=session.expires_at)
+
+
+@router.get("/me", response_model=UserRead)
+def me(user: User = Depends(current_user)) -> UserRead:
+    return UserRead.model_validate(user)
