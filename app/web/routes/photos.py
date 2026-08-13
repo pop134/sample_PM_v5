@@ -26,6 +26,16 @@ def upload_form(
     return render(request, "photo_upload.html", {"current_user": user})
 
 
+@router.get("/photos/capture", response_class=HTMLResponse)
+def capture_page(
+    request: Request,
+    user: User | None = Depends(optional_web_user),
+) -> HTMLResponse:
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    return render(request, "photo_capture.html", {"current_user": user})
+
+
 @router.post("/photos/upload")
 async def upload_submit(
     request: Request,

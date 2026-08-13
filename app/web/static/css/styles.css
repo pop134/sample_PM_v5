@@ -299,3 +299,6 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 
 .upload-success { color: #2e7d32; font-weight: 600; }
 .upload-preview { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); margin: 0.5rem 0; }
+
+.capture-view { width: 100%; max-width: 480px; border-radius: 8px; background: #000; }
+.capture-status { color: var(--muted); }
