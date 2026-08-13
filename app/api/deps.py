@@ -53,3 +53,13 @@ def current_user(
     if user is None:
         raise AuthenticationError("Authentication is required.")
     return user
+
+
+def current_session(
+    session: SessionModel | None = Depends(optional_current_session),
+) -> SessionModel:
+    """Return the request's active session or raise ``401``."""
+
+    if session is None:
+        raise AuthenticationError("Authentication is required.")
+    return session
