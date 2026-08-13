@@ -82,3 +82,17 @@ def issue_session(db: Session, user: User) -> tuple[str, SessionModel]:
     db.commit()
     db.refresh(session)
     return raw_token, session
+
+
+def resolve_session(db: Session, raw_token: str) -> SessionModel | None:
+    """Return the active session for ``raw_token`` or ``None``.
+
+    A session resolves only when it exists, is not revoked and has not expired.
+    """
+
+    if not raw_token:
+        return None
+    session = SessionRepository(db).get_by_token(raw_token)
+    if session is None or not session.is_active:
+        return None
+    return session
