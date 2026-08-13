@@ -90,3 +90,25 @@ def read_bytes(db: Session, asset_id: int) -> tuple[str, bytes]:
     if not store.exists(asset.stored_path):
         raise NotFoundError("The image is no longer available.")
     return asset.content_type, store.read(asset.stored_path)
+
+
+def read_thumbnail(db: Session, asset_id: int) -> tuple[str, bytes]:
+    """Return the asset's thumbnail bytes, generating on demand.
+
+    Falls back to the original image when a thumbnail cannot be produced.
+    """
+
+    from app.services.thumbnails import generate_thumbnail, thumbnail_path
+
+    asset = MediaRepository(db).get(asset_id)
+    if asset is None:
+        raise NotFoundError("No such media asset.")
+
+    store = get_storage()
+    thumb_rel = thumbnail_path(asset.stored_path)
+    if not asset.has_thumbnail or not store.exists(thumb_rel):
+        generate_thumbnail(db, asset)
+
+    if asset.has_thumbnail and store.exists(thumb_rel):
+        return "image/jpeg", store.read(thumb_rel)
+    return read_bytes(db, asset_id)
