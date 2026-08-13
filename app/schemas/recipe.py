@@ -42,6 +42,10 @@ class RecipeCreate(RecipeBase):
     """Payload for creating a recipe."""
 
 
+class RecipeUpdate(RecipeBase):
+    """Payload for replacing a recipe (full update)."""
+
+
 class IngredientRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
