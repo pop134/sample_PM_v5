@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Cooking — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="content-card cook-mode">
+  {% if state.is_finished %}
+  <h1>All done! 🎉</h1>
+  <p>You've completed every step of this recipe.</p>
+  <div class="form-actions">
+    <form method="post" action="/recipes/{{ state.recipe_id }}/cook/back">
+      <button type="submit" class="link-button">Back to last step</button>
+    </form>
+    <a href="/recipes/{{ state.recipe_id }}" class="primary-button">Back to recipe</a>
+  </div>
+  {% else %}
+  <p class="cook-progress">Step {{ state.current_step + 1 }} of {{ state.total_steps }}</p>
+  <h1 class="cook-step">{{ state.step.instruction }}</h1>
+
+  {% if state.step.duration_seconds %}
+  <p class="cook-timer">Suggested time: {{ state.step.duration_seconds // 60 }} min</p>
+  {% endif %}
+
+  <div class="cook-controls">
+    <form method="post" action="/recipes/{{ state.recipe_id }}/cook/back">
+      <button type="submit" class="link-button"
+              {% if state.current_step == 0 %}disabled{% endif %}>&larr; Back</button>
+    </form>
+    <form method="post" action="/recipes/{{ state.recipe_id }}/cook/advance">
+      <button type="submit" class="primary-button">
+        {% if state.current_step + 1 == state.total_steps %}Finish{% else %}Next step &rarr;{% endif %}
+      </button>
+    </form>
+  </div>
+  <p><a href="/recipes/{{ state.recipe_id }}">Exit guided cooking</a></p>
+  {% endif %}
+</section>
+{% endblock %}
