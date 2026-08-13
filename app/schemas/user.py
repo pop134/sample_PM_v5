@@ -57,6 +57,7 @@ class ProfileRead(BaseModel):
     display_name: str | None = None
     bio: str | None = None
     avatar_ref: str | None = None
+    preferences: dict = {}
 
 
 class UserRead(BaseModel):
@@ -70,3 +71,15 @@ class UserRead(BaseModel):
     is_active: bool
     created_at: datetime
     profile: ProfileRead | None = None
+
+
+class PublicProfile(BaseModel):
+    """A user's profile as seen by others (no private account fields)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    user_id: int
+    username: str
+    display_name: str | None = None
+    bio: str | None = None
+    avatar_ref: str | None = None
