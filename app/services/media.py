@@ -45,6 +45,12 @@ def save_upload(
     MediaRepository(db).add(asset)
     db.commit()
     db.refresh(asset)
+
+    # Best-effort: generate a thumbnail and backfill dimensions. A decode
+    # failure leaves the original usable without a thumbnail.
+    from app.services.thumbnails import generate_thumbnail
+
+    generate_thumbnail(db, asset)
     return asset
 
 
@@ -62,10 +68,16 @@ def get_own(db: Session, owner: User, asset_id: int) -> MediaAsset:
 def delete_own(db: Session, owner: User, asset_id: int) -> None:
     asset = get_own(db, owner, asset_id)
     stored_path = asset.stored_path
+    had_thumbnail = asset.has_thumbnail
     MediaRepository(db).delete(asset)
     db.commit()
     # Remove the bytes after the row is gone so a failure can't orphan the row.
-    get_storage().delete(stored_path)
+    store = get_storage()
+    store.delete(stored_path)
+    if had_thumbnail:
+        from app.services.thumbnails import thumbnail_path
+
+        store.delete(thumbnail_path(stored_path))
 
 
 def read_bytes(db: Session, asset_id: int) -> tuple[str, bytes]:
