@@ -15,6 +15,10 @@
     {% for link in attached %}
     <li class="photo-tile">
       <img src="/api/media/{{ link.media_id }}/thumb" alt="Attached photo">
+      <form method="post" action="/recipes/{{ recipe.id }}/photos/detach">
+        <input type="hidden" name="media_id" value="{{ link.media_id }}">
+        <button type="submit" class="link-button">Remove</button>
+      </form>
     </li>
     {% endfor %}
   </ul>
