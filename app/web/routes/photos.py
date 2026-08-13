@@ -75,3 +75,39 @@ async def upload_submit(
         "photo_upload.html",
         {"current_user": user, "uploaded": asset},
     )
+
+
+@router.get("/photos/{asset_id}", response_class=HTMLResponse)
+def photo_detail(
+    request: Request,
+    asset_id: int,
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    try:
+        asset = media_service.get_own(db, user, asset_id)
+    except AppError:
+        return render(
+            request,
+            "not_found.html",
+            {"current_user": user, "message": "That photo could not be found."},
+            status_code=404,
+        )
+    return render(request, "photo_detail.html", {"current_user": user, "photo": asset})
+
+
+@router.post("/photos/{asset_id}/delete")
+def photo_delete(
+    asset_id: int,
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+):
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    try:
+        media_service.delete_own(db, user, asset_id)
+    except AppError:
+        pass
+    return RedirectResponse("/photos", status_code=303)
