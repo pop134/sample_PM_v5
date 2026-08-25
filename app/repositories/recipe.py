@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.core.pagination import Page, PageParams
-from app.models.recipe import Recipe, Tag
+from app.models.recipe import Recipe, Tag, recipe_tags
 from app.repositories.base import Repository
 
 
@@ -37,6 +37,38 @@ class RecipeRepository(Repository[Recipe]):
             select(Recipe)
             .where(Recipe.owner_id == owner_id)
             .order_by(Recipe.created_at.desc(), Recipe.id.desc())
+            .offset(params.offset)
+            .limit(params.limit)
+        ).all()
+        return Page.create(items=list(rows), total=total or 0, params=params)
+
+
+    def search_published(self, query: str, params: PageParams) -> Page[Recipe]:
+        """Search published recipes by title, description or tag name.
+
+        Matching is case-insensitive and substring-based. Recipes are returned
+        newest first and de-duplicated across tag matches.
+        """
+
+        term = f"%{query.strip().lower()}%"
+        tag_match = (
+            select(recipe_tags.c.recipe_id)
+            .join(Tag, Tag.id == recipe_tags.c.tag_id)
+            .where(func.lower(Tag.name).like(term))
+            .scalar_subquery()
+        )
+        condition = or_(
+            func.lower(Recipe.title).like(term),
+            func.lower(Recipe.description).like(term),
+            Recipe.id.in_(tag_match),
+        )
+        base = select(Recipe).where(Recipe.is_published.is_(True), condition)
+
+        total = self.session.scalar(
+            select(func.count()).select_from(base.subquery())
+        )
+        rows = self.session.scalars(
+            base.order_by(Recipe.created_at.desc(), Recipe.id.desc())
             .offset(params.offset)
             .limit(params.limit)
         ).all()
