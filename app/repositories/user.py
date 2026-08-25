@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
-from app.models.user import User
+from app.core.pagination import Page, PageParams
+from app.models.user import Profile, User
 from app.repositories.base import Repository
 
 
@@ -27,3 +28,28 @@ class UserRepository(Repository[User]):
 
     def username_exists(self, username: str) -> bool:
         return self.get_by_username(username) is not None
+
+    def search(self, query: str, params: PageParams) -> Page[User]:
+        """Search active users by username or profile display name."""
+
+        term = f"%{query.strip().lower()}%"
+        base = (
+            select(User)
+            .outerjoin(Profile, Profile.user_id == User.id)
+            .where(
+                User.is_active.is_(True),
+                or_(
+                    func.lower(User.username).like(term),
+                    func.lower(Profile.display_name).like(term),
+                ),
+            )
+        )
+        total = self.session.scalar(
+            select(func.count()).select_from(base.subquery())
+        )
+        rows = self.session.scalars(
+            base.order_by(User.username.asc())
+            .offset(params.offset)
+            .limit(params.limit)
+        ).all()
+        return Page.create(items=list(rows), total=total or 0, params=params)
