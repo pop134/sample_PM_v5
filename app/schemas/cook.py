@@ -49,6 +49,7 @@ class CookRead(BaseModel):
     is_public: bool
     started_at: datetime
     finished_at: datetime | None = None
+    photos: list[CookPhotoRead] = []
 
     @classmethod
     def from_model(cls, log) -> "CookRead":
@@ -65,6 +66,7 @@ class CookRead(BaseModel):
             is_public=log.is_public,
             started_at=log.started_at,
             finished_at=log.finished_at,
+            photos=[CookPhotoRead.model_validate(p) for p in log.photos],
         )
 
 
