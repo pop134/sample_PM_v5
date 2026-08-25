@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Your feed — {{ app_name }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Your feed</h1>
+  {% if items %}
+  <ul class="feed-list">
+    {% for item in items %}
+    <li class="feed-card">
+      <a href="/c/{{ item.cook_id }}">
+        {% if item.cover_media_id %}
+        <img class="feed-cover" src="/api/media/{{ item.cover_media_id }}/thumb" alt="Cook photo" loading="lazy">
+        {% endif %}
+        <span class="feed-title">{{ item.title }}</span>
+      </a>
+      <span class="cook-meta">by {{ item.author_username }} · {{ item.started_at.strftime('%Y-%m-%d') }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <nav class="pager">
+    {% if page.has_prev %}<a href="/feed?page={{ page.page - 1 }}">&larr; Newer</a>{% endif %}
+    <span>Page {{ page.page }} of {{ page.pages }}</span>
+    {% if page.has_next %}<a href="/feed?page={{ page.page + 1 }}">Older &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="empty">Your feed is empty. Follow other cooks to see their public
+    cooks here, or <a href="/discover">discover</a> new ones.</p>
+  {% endif %}
+</section>
+{% endblock %}
