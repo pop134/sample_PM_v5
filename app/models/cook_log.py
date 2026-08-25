@@ -48,6 +48,11 @@ class CookLog(IntPrimaryKey, TimestampMixin, Base):
 
     user: Mapped["User"] = relationship()  # noqa: F821
     recipe: Mapped[Optional["Recipe"]] = relationship()  # noqa: F821
+    photos: Mapped[list["CookLogPhoto"]] = relationship(  # noqa: F821
+        cascade="all, delete-orphan",
+        order_by="CookLogPhoto.position",
+        passive_deletes=True,
+    )
 
     @property
     def display_title(self) -> str:
