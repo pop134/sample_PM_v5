@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Discover — {{ app_name }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Discover cooks</h1>
+  {% if items %}
+  <ul class="feed-list">
+    {% for item in items %}
+    <li class="feed-card">
+      <a href="/c/{{ item.cook_id }}">
+        {% if item.cover_media_id %}
+        <img class="feed-cover" src="/api/media/{{ item.cover_media_id }}/thumb" alt="Cook photo" loading="lazy">
+        {% endif %}
+        <span class="feed-title">{{ item.title }}</span>
+      </a>
+      <span class="cook-meta">by <a href="/u/{{ item.author_id }}">{{ item.author_username }}</a> · {{ item.started_at.strftime('%Y-%m-%d') }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <nav class="pager">
+    {% if page.has_prev %}<a href="/discover?page={{ page.page - 1 }}">&larr; Prev</a>{% endif %}
+    <span>Page {{ page.page }} of {{ page.pages }}</span>
+    {% if page.has_next %}<a href="/discover?page={{ page.page + 1 }}">Next &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="empty">Nothing to discover yet — check back once people share public cooks.</p>
+  {% endif %}
+</section>
+{% endblock %}

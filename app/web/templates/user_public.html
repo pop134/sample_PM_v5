@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ account.username }} — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>{{ profile.display_name or account.username }}</h1>
+    {% if current_user and not is_self %}
+    {% if stats.is_following %}
+    <form method="post" action="/u/{{ account.id }}/unfollow"><button type="submit" class="link-button">Unfollow</button></form>
+    {% else %}
+    <form method="post" action="/u/{{ account.id }}/follow"><button type="submit" class="primary-button">Follow</button></form>
+    {% endif %}
+    {% endif %}
+  </div>
+
+  <p class="cook-meta">@{{ account.username }} · {{ stats.followers }} follower{{ 's' if stats.followers != 1 else '' }} · {{ stats.following }} following</p>
+  {% if profile.bio %}<p class="recipe-description">{{ profile.bio }}</p>{% endif %}
+
+  <h2>Public cooks</h2>
+  {% if cooks %}
+  <ul class="feed-list">
+    {% for cook in cooks %}
+    <li class="feed-card">
+      <a href="/c/{{ cook.id }}">
+        {% if cook.photos %}<img class="feed-cover" src="/api/media/{{ cook.photos[0].media_id }}/thumb" alt="Cook photo">{% endif %}
+        <span class="feed-title">{{ cook.display_title }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No public cooks yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
