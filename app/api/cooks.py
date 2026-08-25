@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Body, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, page_params
@@ -65,3 +65,23 @@ def finish_cook(
     db: Session = Depends(get_db),
 ) -> CookRead:
     return CookRead.from_model(cooks_service.finish_cook(db, user, log_id))
+
+
+@router.post("/{log_id}/photos", response_model=CookRead)
+def attach_cook_photo(
+    log_id: int,
+    media_id: int = Body(..., embed=True),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> CookRead:
+    return CookRead.from_model(cooks_service.attach_photo(db, user, log_id, media_id))
+
+
+@router.delete("/{log_id}/photos/{media_id}", response_model=CookRead)
+def detach_cook_photo(
+    log_id: int,
+    media_id: int,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> CookRead:
+    return CookRead.from_model(cooks_service.detach_photo(db, user, log_id, media_id))

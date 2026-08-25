@@ -8,8 +8,10 @@ from app.core.errors import NotFoundError
 from app.core.pagination import Page, PageParams
 from app.models.base import utcnow
 from app.models.cook_log import CookLog
+from app.models.cook_log_photo import CookLogPhoto
 from app.models.user import User
 from app.repositories.cook_log import CookLogRepository
+from app.repositories.media import MediaRepository
 from app.schemas.cook import CookStart, CookUpdate
 from app.services import recipes as recipes_service
 
@@ -63,4 +65,34 @@ def finish_cook(db: Session, user: User, log_id: int) -> CookLog:
         log.finished_at = utcnow()
         db.commit()
         db.refresh(log)
+    return log
+
+
+def attach_photo(db: Session, user: User, log_id: int, media_id: int) -> CookLog:
+    """Attach one of the user's photos to their cook (idempotent)."""
+
+    log = get_own_log(db, user, log_id)
+    asset = MediaRepository(db).get_for_owner(media_id, user.id)
+    if asset is None:
+        raise NotFoundError("No such photo.")
+
+    if not any(p.media_id == media_id for p in log.photos):
+        log.photos.append(
+            CookLogPhoto(media_id=media_id, position=len(log.photos))
+        )
+        db.commit()
+        db.refresh(log)
+    return log
+
+
+def detach_photo(db: Session, user: User, log_id: int, media_id: int) -> CookLog:
+    log = get_own_log(db, user, log_id)
+    remaining = [p for p in log.photos if p.media_id != media_id]
+    if len(remaining) == len(log.photos):
+        raise NotFoundError("That photo is not attached to this cook.")
+    log.photos = remaining
+    for index, link in enumerate(log.photos):
+        link.position = index
+    db.commit()
+    db.refresh(log)
     return log
