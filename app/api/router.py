@@ -12,6 +12,7 @@ from app.api import (
     auth,
     cookmode,
     cooks,
+    feed,
     follows,
     health,
     media,
@@ -34,3 +35,4 @@ api_router.include_router(reviews.router)
 api_router.include_router(moderation.router)
 api_router.include_router(search.router)
 api_router.include_router(follows.router)
+api_router.include_router(feed.router)

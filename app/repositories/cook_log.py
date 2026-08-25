@@ -31,3 +31,21 @@ class CookLogRepository(Repository[CookLog]):
         return self.session.scalar(
             select(CookLog).where(CookLog.id == log_id, CookLog.user_id == user_id)
         )
+
+    def public_feed(self, author_ids: list[int], params: PageParams) -> Page[CookLog]:
+        """Return public cooks by the given authors, most recent first."""
+
+        if not author_ids:
+            return Page.create(items=[], total=0, params=params)
+        condition = CookLog.user_id.in_(author_ids), CookLog.is_public.is_(True)
+        total = self.session.scalar(
+            select(func.count()).select_from(CookLog).where(*condition)
+        )
+        rows = self.session.scalars(
+            select(CookLog)
+            .where(*condition)
+            .order_by(CookLog.started_at.desc(), CookLog.id.desc())
+            .offset(params.offset)
+            .limit(params.limit)
+        ).all()
+        return Page.create(items=list(rows), total=total or 0, params=params)
