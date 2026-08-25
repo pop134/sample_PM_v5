@@ -219,6 +219,7 @@ def detach_cook_photo_web(
 def public_cook_page(
     request: Request,
     log_id: int,
+    reported: int = Query(0),
     user: User | None = Depends(optional_web_user),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
@@ -254,6 +255,7 @@ def public_cook_page(
             "is_owner": is_owner,
             "can_review": user is not None and not is_owner and cook.is_public,
             "my_review": my_review,
+            "reported": bool(reported),
         },
     )
 
@@ -306,3 +308,24 @@ def delete_my_review(
         except AppError:
             pass
     return RedirectResponse(f"/c/{log_id}", status_code=303)
+
+
+@router.post("/c/{log_id}/reviews/{review_id}/report")
+def report_review_web(
+    log_id: int,
+    review_id: int,
+    reason: str = Form(""),
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+):
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    from app.schemas.report import ReportCreate
+    from app.services import moderation as moderation_service
+
+    clean = reason.strip() or "Reported as inappropriate"
+    try:
+        moderation_service.report_review(db, user, review_id, ReportCreate(reason=clean))
+    except AppError:
+        pass
+    return RedirectResponse(f"/c/{log_id}?reported=1", status_code=303)
