@@ -6,6 +6,7 @@ here as they are added.
 """
 
 from app.models.base import IntPrimaryKey, TimestampMixin, utcnow
+from app.models.cook_log import CookLog
 from app.models.cookmode import CookModeProgress
 from app.models.media import MediaAsset
 from app.models.recipe import Ingredient, Recipe, RecipeStep, Tag
@@ -27,4 +28,5 @@ __all__ = [
     "CookModeProgress",
     "MediaAsset",
     "RecipePhoto",
+    "CookLog",
 ]
