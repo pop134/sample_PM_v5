@@ -32,6 +32,32 @@
   {% if cook.notes %}<p class="recipe-description">{{ cook.notes }}</p>{% endif %}
   {% if cook.outcome %}<p class="cook-status">Outcome: {{ cook.outcome }}</p>{% endif %}
 
+  {% if can_review %}
+  <section class="review-form">
+    <h2>{% if my_review %}Your review{% else %}Write a review{% endif %}</h2>
+    <form method="post" action="/c/{{ cook.id }}/review" class="stacked-form">
+      <label>Rating
+        <select name="rating" required>
+          {% for n in range(1, 6) %}
+          <option value="{{ n }}" {% if my_review and my_review.rating == n %}selected{% endif %}>{{ n }} / 5</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Comment
+        <textarea name="comment" rows="3">{{ my_review.comment if my_review else '' }}</textarea>
+      </label>
+      <button type="submit" class="primary-button">{% if my_review %}Update review{% else %}Post review{% endif %}</button>
+    </form>
+    {% if my_review %}
+    <form method="post" action="/c/{{ cook.id }}/review/delete">
+      <button type="submit" class="link-button">Delete my review</button>
+    </form>
+    {% endif %}
+  </section>
+  {% elif not current_user %}
+  <p class="form-alt"><a href="/login">Log in</a> to write a review.</p>
+  {% endif %}
+
   <h2>Reviews</h2>
   {% if reviews %}
   <ul class="review-list">
