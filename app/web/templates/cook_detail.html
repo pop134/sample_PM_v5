@@ -16,6 +16,10 @@
     {% if cook.is_public %}· Public{% endif %}
   </p>
 
+  {% if cook.is_public %}
+  <p><a href="/c/{{ cook.id }}">View public page</a></p>
+  {% endif %}
+
   {% if not cook.is_finished %}
   <form method="post" action="/cooks/{{ cook.id }}/finish">
     <button type="submit" class="primary-button">Mark finished</button>

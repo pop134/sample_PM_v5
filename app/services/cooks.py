@@ -43,6 +43,17 @@ def get_own_log(db: Session, user: User, log_id: int) -> CookLog:
     return log
 
 
+def get_viewable_cook(db: Session, log_id: int, viewer: User | None) -> CookLog:
+    """Return a cook visible to ``viewer``: public to all, private to its owner."""
+
+    log = CookLogRepository(db).get(log_id)
+    if log is None:
+        raise NotFoundError("No such cook.")
+    if not log.is_public and (viewer is None or log.user_id != viewer.id):
+        raise NotFoundError("No such cook.")
+    return log
+
+
 def list_history(db: Session, user: User, params: PageParams) -> Page[CookLog]:
     return CookLogRepository(db).list_for_user(user.id, params)
 
