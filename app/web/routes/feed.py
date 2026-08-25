@@ -34,3 +34,20 @@ def home_feed(
         "feed.html",
         {"current_user": user, "page": result, "items": items},
     )
+
+
+@router.get("/discover", response_class=HTMLResponse)
+def discover_page(
+    request: Request,
+    page: int = Query(1, ge=1),
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    params = resolve_page_params(page=page, size=12)
+    result = feeds_service.discovery_feed(db, user, params)
+    items = [FeedItem.from_cook(c) for c in result.items]
+    return render(
+        request,
+        "discover.html",
+        {"current_user": user, "page": result, "items": items},
+    )

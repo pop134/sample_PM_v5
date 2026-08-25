@@ -38,7 +38,7 @@
   <ul class="people-list">
     {% for person in people.items %}
     <li class="person-row">
-      <span class="person-name">{{ person.username }}</span>
+      <a class="person-name" href="/u/{{ person.id }}">{{ person.username }}</a>
       {% if person.display_name %}<span class="cook-meta">{{ person.display_name }}</span>{% endif %}
     </li>
     {% endfor %}
