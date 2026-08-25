@@ -233,7 +233,11 @@ def public_cook_page(
             {"current_user": user, "message": "That cook could not be found."},
             status_code=404,
         )
-    summary = ReviewRepository(db).rating_summary_for_cook(cook.id)
+    reviews_repo = ReviewRepository(db)
+    summary = reviews_repo.rating_summary_for_cook(cook.id)
+    reviews = reviews_repo.list_for_cook(
+        cook.id, resolve_page_params(page=1, size=50)
+    ).items
     is_owner = user is not None and cook.user_id == user.id
     return render(
         request,
@@ -243,6 +247,7 @@ def public_cook_page(
             "cook": cook,
             "rating_count": summary.count,
             "rating_average": summary.rounded,
+            "reviews": reviews,
             "is_owner": is_owner,
         },
     )

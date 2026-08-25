@@ -31,5 +31,23 @@
 
   {% if cook.notes %}<p class="recipe-description">{{ cook.notes }}</p>{% endif %}
   {% if cook.outcome %}<p class="cook-status">Outcome: {{ cook.outcome }}</p>{% endif %}
+
+  <h2>Reviews</h2>
+  {% if reviews %}
+  <ul class="review-list">
+    {% for review in reviews %}
+    <li class="review">
+      <div class="review-head">
+        <span class="review-author">{{ review.reviewer.username }}</span>
+        <span class="stars">{% for _ in range(review.rating) %}★{% endfor %}{% for _ in range(5 - review.rating) %}☆{% endfor %}</span>
+      </div>
+      {% if review.comment %}<p class="review-comment">{{ review.comment }}</p>{% endif %}
+      <p class="review-date">{{ review.created_at.strftime('%Y-%m-%d') }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No reviews yet.</p>
+  {% endif %}
 </section>
 {% endblock %}
