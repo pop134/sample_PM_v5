@@ -326,3 +326,8 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 .cook-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
 .cook-meta { color: var(--muted); font-size: 0.9rem; }
 .cook-status { color: var(--muted); }
+
+/* Ratings */
+.rating-row { display: flex; align-items: center; gap: 0.6rem; }
+.stars { color: #e8a13a; font-size: 1.2rem; letter-spacing: 0.1em; }
+.rating-meta { color: var(--muted); font-size: 0.9rem; }

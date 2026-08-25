@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ cook.display_title }} — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-card">
+  <div class="card-head">
+    <h1>{{ cook.display_title }}</h1>
+    {% if is_owner %}<a href="/cooks/{{ cook.id }}" class="link-button">Manage</a>{% endif %}
+  </div>
+
+  <p class="cook-status">by {{ cook.user.username }}
+    {% if cook.recipe_id %}· <a href="/recipes/{{ cook.recipe_id }}">recipe</a>{% endif %}
+  </p>
+
+  <p class="rating-row" aria-label="Average rating {{ rating_average }} out of 5">
+    {% set filled = rating_average | round(0, 'common') | int %}
+    <span class="stars">{% for _ in range(filled) %}★{% endfor %}{% for _ in range(5 - filled) %}☆{% endfor %}</span>
+    {% if rating_count %}
+    <span class="rating-meta">{{ rating_average }} · {{ rating_count }} review{{ 's' if rating_count != 1 else '' }}</span>
+    {% else %}
+    <span class="rating-meta">No reviews yet</span>
+    {% endif %}
+  </p>
+
+  {% if cook.photos %}
+  <ul class="photo-grid">
+    {% for link in cook.photos %}
+    <li class="photo-tile"><img src="/api/media/{{ link.media_id }}/thumb" alt="Cook photo"></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if cook.notes %}<p class="recipe-description">{{ cook.notes }}</p>{% endif %}
+  {% if cook.outcome %}<p class="cook-status">Outcome: {{ cook.outcome }}</p>{% endif %}
+</section>
+{% endblock %}

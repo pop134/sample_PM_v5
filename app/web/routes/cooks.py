@@ -213,3 +213,36 @@ def detach_cook_photo_web(
     except AppError:
         pass
     return RedirectResponse(f"/cooks/{log_id}/edit", status_code=303)
+
+
+@router.get("/c/{log_id}", response_class=HTMLResponse)
+def public_cook_page(
+    request: Request,
+    log_id: int,
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    from app.repositories.review import ReviewRepository
+
+    try:
+        cook = cooks_service.get_viewable_cook(db, log_id, user)
+    except AppError:
+        return render(
+            request,
+            "not_found.html",
+            {"current_user": user, "message": "That cook could not be found."},
+            status_code=404,
+        )
+    summary = ReviewRepository(db).rating_summary_for_cook(cook.id)
+    is_owner = user is not None and cook.user_id == user.id
+    return render(
+        request,
+        "cook_public.html",
+        {
+            "current_user": user,
+            "cook": cook,
+            "rating_count": summary.count,
+            "rating_average": summary.rounded,
+            "is_owner": is_owner,
+        },
+    )
