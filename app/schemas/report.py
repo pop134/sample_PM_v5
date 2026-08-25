@@ -27,3 +27,10 @@ class ReportPage(BaseModel):
     total: int
     page: int
     size: int
+
+
+class ReportResolve(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: str = Field(pattern="^(hide|dismiss)$")
+    note: str | None = Field(default=None, max_length=500)
