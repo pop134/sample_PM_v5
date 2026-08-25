@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Search — {{ app_name }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Search</h1>
+  <form method="get" action="/search" class="search-bar">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search recipes" aria-label="Search">
+    <button type="submit" class="primary-button">Search</button>
+  </form>
+
+  {% if q %}
+  <h2>Recipes</h2>
+  {% if recipes.items %}
+  <ul class="recipe-grid">
+    {% for recipe in recipes.items %}
+    <li class="recipe-card">
+      <h2><a href="/recipes/{{ recipe.id }}">{{ recipe.title }}</a></h2>
+      <p class="recipe-meta">Serves {{ recipe.servings }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <nav class="pager">
+    {% if recipes.has_prev %}<a href="/search?q={{ q }}&page={{ recipes.page - 1 }}">&larr; Prev</a>{% endif %}
+    <span>Page {{ recipes.page }} of {{ recipes.pages }}</span>
+    {% if recipes.has_next %}<a href="/search?q={{ q }}&page={{ recipes.page + 1 }}">Next &rarr;</a>{% endif %}
+  </nav>
+  {% else %}
+  <p class="empty">No recipes match “{{ q }}”.</p>
+  {% endif %}
+  {% else %}
+  <p class="empty">Enter a search term to find recipes.</p>
+  {% endif %}
+</section>
+{% endblock %}

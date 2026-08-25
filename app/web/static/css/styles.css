@@ -345,3 +345,6 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 .review-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .report-form { display: flex; gap: 0.4rem; align-items: center; margin: 0; }
 .report-form input { font: inherit; padding: 0.2rem 0.4rem; border: 1px solid var(--line); border-radius: 4px; }
+
+.search-bar { display: flex; gap: 0.5rem; margin: 1rem 0; }
+.search-bar input { flex: 1; font: inherit; padding: 0.55rem 0.65rem; border: 1px solid var(--line); border-radius: 6px; }
