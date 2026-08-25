@@ -98,3 +98,25 @@ class PublicProfile(BaseModel):
     display_name: str | None = None
     bio: str | None = None
     avatar_ref: str | None = None
+
+
+class UserSummary(BaseModel):
+    """Compact public user for search/listing."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    display_name: str | None = None
+
+    @classmethod
+    def from_model(cls, user) -> "UserSummary":
+        display = user.profile.display_name if user.profile else None
+        return cls(id=user.id, username=user.username, display_name=display)
+
+
+class UserSearchPage(BaseModel):
+    items: list[UserSummary]
+    total: int
+    page: int
+    size: int
