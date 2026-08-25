@@ -12,7 +12,10 @@ from app.repositories.follow import FollowRepository
 
 
 def personal_feed(db: Session, user: User, params: PageParams) -> Page[CookLog]:
-    """Public cooks from the people ``user`` follows, most recent first."""
+    """Ranked feed of public cooks from the people ``user`` follows.
+
+    Items are ranked by rating with a recency tiebreak (see the repository).
+    """
 
     author_ids = FollowRepository(db).following_ids(user.id)
-    return CookLogRepository(db).public_feed(author_ids, params)
+    return CookLogRepository(db).ranked_feed(author_ids, params)
