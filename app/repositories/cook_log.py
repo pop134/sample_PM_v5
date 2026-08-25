@@ -51,6 +51,37 @@ class CookLogRepository(Repository[CookLog]):
         ).all()
         return Page.create(items=list(rows), total=total or 0, params=params)
 
+    def discover(self, exclude_author_ids: list[int], params: PageParams) -> Page[CookLog]:
+        """Ranked public cooks NOT by the excluded authors (for discovery)."""
+
+        avg_rating = (
+            select(
+                Review.cook_log_id.label("cook_log_id"),
+                func.avg(Review.rating).label("avg_rating"),
+            )
+            .where(Review.is_hidden.is_(False))
+            .group_by(Review.cook_log_id)
+            .subquery()
+        )
+        score = func.coalesce(avg_rating.c.avg_rating, 0.0)
+
+        condition = [CookLog.is_public.is_(True)]
+        if exclude_author_ids:
+            condition.append(CookLog.user_id.notin_(exclude_author_ids))
+
+        total = self.session.scalar(
+            select(func.count()).select_from(CookLog).where(*condition)
+        )
+        rows = self.session.scalars(
+            select(CookLog)
+            .outerjoin(avg_rating, avg_rating.c.cook_log_id == CookLog.id)
+            .where(*condition)
+            .order_by(score.desc(), CookLog.started_at.desc(), CookLog.id.desc())
+            .offset(params.offset)
+            .limit(params.limit)
+        ).all()
+        return Page.create(items=list(rows), total=total or 0, params=params)
+
     def ranked_feed(self, author_ids: list[int], params: PageParams) -> Page[CookLog]:
         """Return public cooks by the given authors, ranked for relevance.
 

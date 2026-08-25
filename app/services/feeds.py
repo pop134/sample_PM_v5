@@ -19,3 +19,12 @@ def personal_feed(db: Session, user: User, params: PageParams) -> Page[CookLog]:
 
     author_ids = FollowRepository(db).following_ids(user.id)
     return CookLogRepository(db).ranked_feed(author_ids, params)
+
+
+def discovery_feed(db: Session, user: User | None, params: PageParams) -> Page[CookLog]:
+    """Ranked public cooks to discover, excluding the viewer and those they follow."""
+
+    exclude: list[int] = []
+    if user is not None:
+        exclude = [user.id, *FollowRepository(db).following_ids(user.id)]
+    return CookLogRepository(db).discover(exclude, params)
