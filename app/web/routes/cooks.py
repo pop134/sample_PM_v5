@@ -239,6 +239,9 @@ def public_cook_page(
         cook.id, resolve_page_params(page=1, size=50)
     ).items
     is_owner = user is not None and cook.user_id == user.id
+    my_review = None
+    if user is not None and not is_owner:
+        my_review = reviews_repo.get_by_cook_and_reviewer(cook.id, user.id)
     return render(
         request,
         "cook_public.html",
@@ -249,5 +252,57 @@ def public_cook_page(
             "rating_average": summary.rounded,
             "reviews": reviews,
             "is_owner": is_owner,
+            "can_review": user is not None and not is_owner and cook.is_public,
+            "my_review": my_review,
         },
     )
+
+
+@router.post("/c/{log_id}/review")
+def submit_review(
+    log_id: int,
+    rating: int = Form(...),
+    comment: str = Form(""),
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+):
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    from app.repositories.review import ReviewRepository
+    from app.schemas.review import ReviewCreate, ReviewUpdate
+    from app.services import reviews as reviews_service
+
+    existing = ReviewRepository(db).get_by_cook_and_reviewer(log_id, user.id)
+    clean_comment = comment.strip() or None
+    try:
+        if existing is None:
+            reviews_service.create_review(
+                db, user, log_id, ReviewCreate(rating=rating, comment=clean_comment)
+            )
+        else:
+            reviews_service.update_review(
+                db, user, existing.id, ReviewUpdate(rating=rating, comment=clean_comment)
+            )
+    except AppError:
+        pass
+    return RedirectResponse(f"/c/{log_id}", status_code=303)
+
+
+@router.post("/c/{log_id}/review/delete")
+def delete_my_review(
+    log_id: int,
+    user: User | None = Depends(optional_web_user),
+    db: Session = Depends(get_db),
+):
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    from app.repositories.review import ReviewRepository
+    from app.services import reviews as reviews_service
+
+    existing = ReviewRepository(db).get_by_cook_and_reviewer(log_id, user.id)
+    if existing is not None:
+        try:
+            reviews_service.delete_review(db, user, existing.id)
+        except AppError:
+            pass
+    return RedirectResponse(f"/c/{log_id}", status_code=303)

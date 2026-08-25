@@ -339,3 +339,5 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 .review-author { font-weight: 600; }
 .review-comment { margin: 0.4rem 0; }
 .review-date { color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+.review-form { margin: 1rem 0; padding: 1rem; border: 1px dashed var(--line); border-radius: 8px; }
