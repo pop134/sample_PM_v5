@@ -22,6 +22,25 @@ small, reviewable pull requests that stack on one another.
 - **Config:** pydantic-settings
 - **Tests:** pytest + Starlette/httpx test client
 
+## Running
+
+Development:
+
+```bash
+pip install -r requirements-dev.txt
+python -m app.cli run --reload
+```
+
+Production (Gunicorn + Uvicorn workers, or Docker):
+
+```bash
+gunicorn -c gunicorn.conf.py app.main:app
+# or
+docker build -t cooking-companion . && docker run -p 8000:8000 cooking-companion
+```
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for details.
+
 ## License
 
 Released under the MIT License. See [LICENSE](LICENSE).
