@@ -29,6 +29,8 @@ async def _lifespan(app: FastAPI):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    # Refuse to build an unsafely-configured production app.
+    settings.check_runtime_ready()
 
     app = FastAPI(
         title=settings.app_name,
