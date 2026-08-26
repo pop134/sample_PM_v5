@@ -43,7 +43,7 @@ def test_discover_excludes_self_and_followed(client):
 
 def test_discover_ranks_by_rating(client):
     chef = _login(client, "chefbob")
-    a = _public_cook(client, chef, "Aaa")
+    _public_cook(client, chef, "Aaa")
     b = _public_cook(client, chef, "Bbb")
     rater = _login(client, "rater")
     client.post(f"/api/cooks/{b}/reviews", headers=_auth(rater), json={"rating": 5})
