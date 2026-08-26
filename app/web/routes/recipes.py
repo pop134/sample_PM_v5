@@ -230,7 +230,7 @@ def edit_recipe_submit(
 
     try:
         recipes_service.update_recipe(db, recipe_id, user, data)
-    except AppError as exc:
+    except AppError:
         return render(
             request,
             "not_found.html",

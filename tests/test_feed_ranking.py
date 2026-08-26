@@ -29,7 +29,7 @@ def test_higher_rated_ranks_first(client):
     # older, highly-rated cook
     good = _public_cook(client, chef, "Great Dish")
     # newer, unrated cook
-    plain = _public_cook(client, chef, "Plain Dish")
+    _public_cook(client, chef, "Plain Dish")
     _review(client, good, "raterone", 5)
     _review(client, good, "ratertwo", 5)
     # alice follows chef
@@ -43,8 +43,8 @@ def test_equal_rating_recency_tiebreak(client):
     alice = _login(client, "alice")
     chef = _login(client, "chefbob")
     cid_chef = _uid(client, chef)
-    first = _public_cook(client, chef, "First")
-    second = _public_cook(client, chef, "Second")
+    _public_cook(client, chef, "First")
+    _public_cook(client, chef, "Second")
     client.post(f"/api/users/{cid_chef}/follow", headers=_auth(alice))
     items = client.get("/api/feed", headers=_auth(alice)).json()["items"]
     # Both unrated -> newest (Second) first

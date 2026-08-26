@@ -1,10 +1,7 @@
-import io
 import pytest
-from PIL import Image
 
 from app.core.errors import NotFoundError, PermissionError
 from app.core.security import hash_password
-from app.core.storage import get_storage
 from app.models import MediaAsset, Recipe, User
 from app.services import recipe_photos as svc
 
