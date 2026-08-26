@@ -367,3 +367,7 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 .skip-link:focus { left: 0; }
 .site-nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.footer-links { margin-top: 0.35rem; }
+.footer-links a { color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: var(--accent); }

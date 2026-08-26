@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}About — {{ app_name }}{% endblock %}
+{% block description %}What {{ app_name }} is and what you can do with it.{% endblock %}
+{% block content %}
+<section class="content-card">
+  <h1>About {{ app_name }}</h1>
+  <p class="lead">{{ app_name }} is a full-Python web app for people who cook —
+    follow recipes, save photos of what you make, keep a cooking journal, and
+    share and review each other's cooking.</p>
+
+  <h2>What you can do</h2>
+  <dl class="field-list">
+    {% for name, detail in features %}
+    <dt>{{ name }}</dt>
+    <dd>{{ detail }}</dd>
+    {% endfor %}
+  </dl>
+
+  {% if not current_user %}
+  <p><a href="/register" class="primary-button">Get started</a></p>
+  {% endif %}
+</section>
+{% endblock %}
