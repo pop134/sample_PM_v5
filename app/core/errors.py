@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 class AppError(Exception):
@@ -63,3 +64,24 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _handle_app_error(_: Request, exc: AppError) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content=exc.to_dict())
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _handle_http_exception(request: Request, exc: StarletteHTTPException):
+        # API and static paths always get JSON; browser navigation to an unknown
+        # page gets the friendly HTML not-found screen.
+        path = request.url.path
+        is_browser_page = not (path.startswith("/api") or path.startswith("/static"))
+        if exc.status_code == 404 and is_browser_page:
+            # Imported lazily to avoid a core -> web import at module load.
+            from app.web.templating import render
+
+            return render(
+                request,
+                "not_found.html",
+                {"current_user": None, "message": "This page could not be found."},
+                status_code=404,
+            )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": {"code": "http_error", "message": exc.detail}},
+        )
