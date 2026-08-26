@@ -15,6 +15,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["development", "test", "production"]
 
+# Placeholder secret; unsafe to use outside local development.
+DEFAULT_SECRET_KEY = "change-me-in-production"
+
 
 class Settings(BaseSettings):
     """Strongly-typed application settings."""
@@ -33,7 +36,7 @@ class Settings(BaseSettings):
     # Emit SQL to the log; handy while developing, noisy otherwise.
     database_echo: bool = False
 
-    secret_key: str = "change-me-in-production"
+    secret_key: str = DEFAULT_SECRET_KEY
     # How long an issued session stays valid, in seconds (default 14 days).
     session_max_age: int = 14 * 24 * 60 * 60
 
@@ -52,6 +55,22 @@ class Settings(BaseSettings):
     @property
     def is_testing(self) -> bool:
         return self.environment == "test"
+
+    def check_runtime_ready(self) -> None:
+        """Fail fast on unsafe production configuration.
+
+        Refuses to run in production with the placeholder secret key, which
+        would make issued session tokens forgeable.
+        """
+
+        if self.is_production and self.secret_key == DEFAULT_SECRET_KEY:
+            raise RuntimeError(
+                "COOKING_SECRET_KEY must be set to a strong value in production."
+            )
+        if self.max_page_size < self.default_page_size:
+            raise RuntimeError(
+                "COOKING_MAX_PAGE_SIZE must be >= COOKING_DEFAULT_PAGE_SIZE."
+            )
 
 
 @lru_cache
