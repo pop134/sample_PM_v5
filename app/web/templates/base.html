@@ -3,21 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block description %}Cook together: follow recipes, save photos of your dishes, keep a cooking journal, and review each other's cooking.{% endblock %}">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/">{{ app_name }}</a>
-    <nav class="site-nav">
-      <a href="/">Home</a>
-      <a href="/recipes">Recipes</a>
-      <a href="/search">Search</a>
-      <a href="/discover">Discover</a>
+    <nav class="site-nav" aria-label="Primary">
+      {% set path = request.url.path if request else '/' %}
+      <a href="/"{{ ' aria-current="page"' | safe if path == '/' else '' }}>Home</a>
+      <a href="/recipes"{{ ' aria-current="page"' | safe if path.startswith('/recipes') else '' }}>Recipes</a>
+      <a href="/search"{{ ' aria-current="page"' | safe if path.startswith('/search') else '' }}>Search</a>
+      <a href="/discover"{{ ' aria-current="page"' | safe if path.startswith('/discover') else '' }}>Discover</a>
       {% if current_user %}
-      <a href="/photos">Photos</a>
-      <a href="/feed">Feed</a>
-      <a href="/cooks">Cooks</a>
+      <a href="/photos"{{ ' aria-current="page"' | safe if path.startswith('/photos') else '' }}>Photos</a>
+      <a href="/feed"{{ ' aria-current="page"' | safe if path.startswith('/feed') else '' }}>Feed</a>
+      <a href="/cooks"{{ ' aria-current="page"' | safe if path.startswith('/cooks') else '' }}>Cooks</a>
       <a href="/profile">{{ current_user.username }}</a>
       <form class="inline-form" method="post" action="/logout">
         <button type="submit" class="link-button">Log out</button>
@@ -28,7 +31,7 @@
       {% endif %}
     </nav>
   </header>
-  <main class="site-main">
+  <main class="site-main" id="content">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">

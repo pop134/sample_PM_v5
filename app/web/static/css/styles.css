@@ -361,3 +361,9 @@ code { background: var(--card); padding: 0 0.25rem; border-radius: 4px; }
 .feed-card a { text-decoration: none; color: var(--accent); display: block; }
 .feed-cover { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; margin-bottom: 0.5rem; }
 .feed-title { font-weight: 600; }
+
+/* Accessibility & polish */
+.skip-link { position: absolute; left: -999px; top: 0; background: var(--accent); color: #fff; padding: 0.5rem 0.75rem; border-radius: 0 0 6px 0; z-index: 10; }
+.skip-link:focus { left: 0; }
+.site-nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
